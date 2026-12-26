@@ -3,7 +3,6 @@
 Generador de stickers de 40 × 20 mm para gaveteros de resistencias TH de 1/4 W.
 
 - `stickers-resistencias.html` — diseño minimalista (claro / oscuro, con color de acento elegible).
-- `stickers-resistencias-pcb.html` — diseño anterior estilo placa PCB.
 
 ## Uso
 
