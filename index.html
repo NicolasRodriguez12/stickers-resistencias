@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickers para resistencias</title>
+<meta name="description" content="Generá e imprimí stickers de 40 × 20 mm para tus gaveteros de resistencias, con el código de colores calculado solo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f49'/%3E%3Cpath d='M4 16h4l2-6 4 12 4-12 4 12 2-6h4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #17211f; --muted: #5b6965; --rule: #d5dbd7; --panel: #f6f8f6; --field: #fff;
+    --mat: #1d4f49; --mat-dark: #163e39;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 Archivo, system-ui, sans-serif; color: var(--ink); background: var(--mat); }
+
+  .app { display: grid; grid-template-columns: 372px minmax(0, 1fr); min-height: 100vh; }
+
+  /* Panel */
+  .panel { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--panel); }
+  .controls { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 24px 24px; display: grid; gap: 22px; align-content: start; }
+  h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+  .intro { margin: 0; color: var(--muted); }
+  .field > label, legend { display: block; padding: 0; margin-bottom: 7px; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .note { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+  .note.bad { color: #a92318; }
+
+  textarea, input[type=text], input[type=number] {
+    width: 100%; padding: 9px 11px; font: inherit; color: inherit;
+    background: var(--field); border: 1px solid #b9c3be; border-radius: 7px;
+  }
+  textarea { display: block; height: 168px; resize: vertical; font: 500 14px/1.6 'JetBrains Mono', Consolas, monospace; border-radius: 0 0 7px 7px; }
+  :focus-visible { outline: 2px solid var(--mat); outline-offset: 2px; }
+
+  /* Resistencia que muestra el valor donde está el cursor */
+  .probe { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #e7ece8; border: 1px solid #b9c3be; border-bottom: 0; border-radius: 7px 7px 0 0; }
+  .probe svg { flex: 1; min-width: 0; height: 38px; }
+  .probe output { min-width: 78px; text-align: right; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; background: #e1e7e3; border-radius: 9px; }
+  .segmented label { position: relative; padding: 7px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: 500; }
+  .segmented label:has(:checked) { background: #fff; box-shadow: 0 1px 2px rgba(23,33,31,.22); }
+  .segmented input, .swatches input[type=radio] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .segmented label:has(:focus-visible), .swatches label:has(:focus-visible) { outline: 2px solid var(--mat); outline-offset: 3px; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatches label { position: relative; width: 31px; height: 31px; border-radius: 50%; background: var(--c); cursor: pointer; }
+  .swatches label:has(:checked) { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink); }
+  .swatches .any { background: conic-gradient(#ff4d4d, #ffb020, #39ff6a, #3ddbd9, #4d9fff, #a78bfa, #ff4d4d); }
+  #accentCustom { width: 100%; height: 36px; margin-top: 14px; padding: 3px; background: #fff; border: 1px solid #b9c3be; border-radius: 7px; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--mat); }
+
+  .actions { padding: 16px 24px 20px; border-top: 1px solid var(--rule); }
+  .actions p { margin: 0; }
+  #count { font-weight: 600; font-variant-numeric: tabular-nums; }
+  button { width: 100%; margin: 10px 0; padding: 12px; font: inherit; font-size: 16px; font-weight: 600; color: #fff; background: var(--mat); border: 0; border-radius: 8px; cursor: pointer; }
+  button:hover { background: var(--mat-dark); }
+  button:disabled { background: #93a39e; cursor: default; }
+
+  /* Plancha de corte: una línea cada 10 mm, más marcada cada 50 mm */
+  .mat {
+    min-width: 0; padding: 40px 24px;
+    background-color: var(--mat);
+    background-image:
+      linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px),
+      linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size: 50mm 50mm, 50mm 50mm, 10mm 10mm, 10mm 10mm;
+  }
+  .empty { max-width: 34ch; margin: 18vh auto; text-align: center; font-size: 18px; color: #fff; }
+
+  .sheet {
+    width: 210mm; height: 297mm; background: #fff; margin: 0 auto 32px; padding: 10mm;
+    display: grid; grid-template-columns: repeat(4, 40mm);
+    grid-auto-rows: 20mm; gap: var(--gap, 3mm); justify-content: center; align-content: start;
+    overflow: hidden;
+  }
+  .sticker svg { width: 40mm; height: 20mm; display: block; }
+  .cut .sticker { outline: 0.1mm dashed #bbb; outline-offset: 0.6mm; }
+
+  @media screen {
+    .sheet { zoom: var(--zoom, 1); box-shadow: 0 2px 3px rgba(0,0,0,.25), 0 14px 34px rgba(0,0,0,.28); }
+  }
+  @media screen and (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .panel { position: static; height: auto; }
+    .controls { padding: 24px 18px; }
+    .actions { padding: 16px 18px 20px; }
+    .mat { padding: 20px 14px; }
+    textarea, input[type=text], input[type=number] { font-size: 16px; }
+  }
+  @media print {
+    @page { size: A4; margin: 0; }
+    body, .mat { background: #fff; }
+    .app { display: block; min-height: 0; }
+    .panel, .empty { display: none; }
+    .mat { padding: 0; }
+    .sheet { margin: 0; }
+    .sheet + .sheet { break-before: page; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="panel">
+  <div class="controls">
+    <header>
+      <h1>Stickers para resistencias</h1>
+      <p class="intro">Etiquetas de 40 × 20 mm para tu gavetero, con el código de colores ya calculado.</p>
+    </header>
+
+    <div class="field">
+      <label for="vals">Valores</label>
+      <div class="probe" aria-hidden="true"><svg id="probe" viewBox="0 0 200 40"></svg><output id="probeVal"></output></div>
+      <textarea id="vals" spellcheck="false" autocapitalize="off" aria-describedby="valsHint bad">
+1
+10
+100
+1k
+10k
+100k
+1M
+10M
+6.8k
+270
+270k
+1.5
+15
+150
+1.5K
+15k
+150k
+1.5M
+1.2
+12
+120
+1.2k
+12k
+120k
+1.2M
+39
+18
+180
+1.8k
+18k
+180k
+2.2
+22
+220
+2.2k
+22k
+220k
+33
+330
+3.3k
+33k
+330k
+390
+47
+470
+4.7k
+47k
+470k</textarea>
+      <p class="note" id="valsHint">Uno por línea. Podés escribir 220, 4.7k, 4k7 o 1M.</p>
+      <p class="note bad" id="bad" role="status" hidden></p>
+    </div>
+
+    <fieldset>
+      <legend>Fondo</legend>
+      <div class="segmented">
+        <label><input type="radio" name="theme" value="light" checked>Claro</label>
+        <label><input type="radio" name="theme" value="dark">Oscuro</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Color de acento</legend>
+      <div class="swatches" id="swatches"></div>
+      <input id="accentCustom" type="color" value="#3ddbd9" aria-label="Elegir color personalizado" hidden>
+    </fieldset>
+
+    <div class="pair">
+      <div class="field"><label for="sub">Texto chico</label><input id="sub" type="text" value="1/4W · 5%"></div>
+      <div class="field"><label for="gap">Separación (mm)</label><input id="gap" type="number" value="3" min="0" max="15" step="0.5"></div>
+    </div>
+    <label class="check"><input id="cut" type="checkbox" checked>Mostrar líneas de corte</label>
+  </div>
+
+  <div class="actions">
+    <p id="count" role="status"></p>
+    <button id="print" type="button">Imprimir o guardar PDF</button>
+    <p class="note">En el diálogo de impresión, elegí escala 100% y activá “Gráficos de fondo”.</p>
+  </div>
+</aside>
+<main class="mat" id="out" aria-label="Vista previa de las hojas"></main>
+</div>
+
+<script>
+const COLORS = ['#1a1a1a','#8a4a1c','#e03a2f','#f28a1e','#f6cf1d','#2fa84f','#2f6fe0','#8f4fd6','#9a9a9a','#ffffff'];
+const GOLD = '#c9a43a', SILVER = '#bfc3c8';
+const THEMES = {
+  light: { bg: '#ffffff', ink: '#111316', soft: '#9aa0a8', line: '#e4e6e9', accent: '#9aa0a8' },
+  dark:  { bg: '#0f1113', ink: '#f4f5f6', soft: '#6b717a', line: '#25282d', accent: '#3ddbd9' }
+};
+
+// "4.7k", "4k7", "2,2K", "470R", "1M" -> ohms
+function parse(s) {
+  s = s.trim().replace(/Ω|ohms?/ig, '').replace(',', '.');
+  if (!s) return null;
+  let mult = 1;
+  const m = s.match(/[rkm]/i);
+  if (m) { mult = { r: 1, k: 1e3, m: 1e6 }[m[0].toLowerCase()]; s = s.replace(m[0], '.'); }
+  const v = parseFloat(s) * mult;
+  return isFinite(v) && v > 0 ? v : null;
+}
+
+// -> ["4,7", "kΩ"]
+function fmt(v) {
+  const n = x => String(Number(x.toPrecision(3))).replace('.', ',');
+  if (v >= 1e6) return [n(v / 1e6), 'MΩ'];
+  if (v >= 1e3) return [n(v / 1e3), 'kΩ'];
+  return [n(v), 'Ω'];
+}
+
+// 4 bandas: dígito, dígito, multiplicador, tolerancia
+function bands(v) {
+  let e = Math.floor(Math.log10(v) + 1e-9) - 1;
+  let sig = Math.round(v / Math.pow(10, e));
+  if (sig >= 100) { sig = Math.round(sig / 10); e++; }
+  const mult = e === -1 ? GOLD : e === -2 ? SILVER : COLORS[e];
+  return [COLORS[Math.floor(sig / 10)], COLORS[sig % 10], mult, GOLD];
+}
+
+function sticker(v, t, sub) {
+  const [num, unit] = fmt(v);
+  const b = bands(v);
+  return `
+<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="398" height="198" rx="18" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>
+
+  <!-- símbolo de resistencia -->
+  <path d="M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368"
+        fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text class="val" x="30" y="132" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
+    <tspan font-size="96" font-weight="700" letter-spacing="-3">${num}</tspan><tspan font-size="46" font-weight="400" fill="${t.accent}" dx="8">${unit}</tspan>
+  </text>
+
+  <!-- código de colores -->
+  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === 3 ? 14 : 0)}" y="158" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
+
+  <text x="370" y="168" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
+</svg>`;
+}
+
+
+const ACCENTS = [
+  ['#3ddbd9', 'Cian'], ['#39ff6a', 'Verde LED'], ['#ffb020', 'Ámbar'], ['#ff4d4d', 'Rojo LED'],
+  ['#a78bfa', 'Violeta'], ['#4d9fff', 'Azul'], ['#9aa0a8', 'Gris']
+];
+const $ = id => document.getElementById(id);
+const checked = name => document.querySelector(`input[name=${name}]:checked`).value;
+const split = s => s.split(/[\n;]+|,\s+|,(?=\s*\d+\s*[rkmRKM]?\s*$)/).map(x => x.trim()).filter(Boolean);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const out = $('out');
+
+$('swatches').innerHTML = ACCENTS.map(([c, name], i) =>
+  `<label style="--c:${c}" title="${name}"><input type="radio" name="accent" value="${c}" aria-label="${name}"${i ? '' : ' checked'}></label>`
+).join('') + '<label class="any" title="Personalizado"><input type="radio" name="accent" value="custom" aria-label="Personalizado"></label>';
+
+// Resistencia de muestra: sigue al valor de la línea donde está el cursor
+function renderProbe() {
+  const { value, selectionStart: pos } = $('vals');
+  const start = value.lastIndexOf('\n', pos - 1) + 1;
+  const end = value.indexOf('\n', pos);
+  const v = split(value.slice(start, end < 0 ? undefined : end)).map(parse).find(Boolean);
+  const x = [62, 82, 102, 132];
+  $('probe').innerHTML = `
+    <path d="M2 20H198" stroke="#8d9994" stroke-width="3" stroke-linecap="round"/>
+    <rect x="42" y="5" width="116" height="30" rx="13" fill="#e3cb98"/>
+    ${v ? bands(v).map((c, i) => `<rect x="${x[i]}" y="5" width="10" height="30" fill="${c}"/>`).join('') : ''}`;
+  $('probeVal').textContent = v ? fmt(v).join(' ') : '–';
+}
+
+function fitSheets() {
+  const css = getComputedStyle(out);
+  const room = out.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  out.style.setProperty('--zoom', Math.min(1, room / (210 * 96 / 25.4)));
+}
+
+function render() {
+  const acc = checked('accent');
+  $('accentCustom').hidden = acc !== 'custom';
+  const t = { ...THEMES[checked('theme')], accent: acc === 'custom' ? $('accentCustom').value : acc };
+  const sub = $('sub').value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const gap = Math.min(15, Math.max(0, parseFloat($('gap').value) || 0));
+  // filas de 20 mm que entran en los 277 mm útiles de la hoja
+  const perSheet = 4 * Math.floor((277 + gap) / (20 + gap));
+
+  const tokens = split($('vals').value);
+  const vals = tokens.map(parse).filter(Boolean);
+  const bad = tokens.filter(x => !parse(x));
+  $('bad').hidden = !bad.length;
+  $('bad').textContent = bad.length ? `No se pudo leer: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? '…' : ''}` : '';
+
+  const sheets = [];
+  for (let p = 0; p < vals.length; p += perSheet) {
+    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub)}</div>`).join('')}</div>`);
+  }
+  out.innerHTML = sheets.join('') || '<p class="empty">Escribí al menos un valor para ver la hoja.</p>';
+  out.style.setProperty('--gap', gap + 'mm');
+  out.classList.toggle('cut', $('cut').checked);
+  $('count').textContent = `${plural(vals.length, 'sticker', 'stickers')} en ${plural(sheets.length, 'hoja A4', 'hojas A4')}`;
+  $('print').disabled = !vals.length;
+
+  // si el valor es muy largo, comprimir para que entre
+  document.fonts.ready.then(() => out.querySelectorAll('text.val').forEach(el => {
+    if (el.getComputedTextLength() > 340) { el.setAttribute('textLength', 340); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  }));
+}
+
+// ej: #dark o #dark-39ff6a para abrir con estilo/acento elegidos
+const [h, a] = location.hash.slice(1).toLowerCase().split('-');
+if (h === 'dark') document.querySelector('input[name=theme][value=dark]').checked = true;
+if (/^[0-9a-f]{6}$/.test(a || '')) {
+  const preset = document.querySelector(`input[name=accent][value="#${a}"]`);
+  if (!preset) $('accentCustom').value = '#' + a;
+  (preset || document.querySelector('input[name=accent][value=custom]')).checked = true;
+}
+
+document.querySelector('.panel').addEventListener('input', render);
+['input', 'keyup', 'click', 'focus'].forEach(e => $('vals').addEventListener(e, renderProbe));
+$('print').addEventListener('click', () => window.print());
+new ResizeObserver(fitSheets).observe(out);
+$('vals').setSelectionRange(0, 0);
+renderProbe();
+render();
+</script>
+</body>
+</html>
