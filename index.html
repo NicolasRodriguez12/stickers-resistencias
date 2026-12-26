@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stickers para resistencias</title>
 <meta name="description" content="Generá e imprimí stickers de 40 × 20 mm para tus gaveteros de resistencias, con el código de colores calculado solo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nicolasrodriguez12.github.io/stickers-resistencias/">
+<meta property="og:title" content="Stickers para resistencias">
+<meta property="og:description" content="Generá e imprimí etiquetas para tu gavetero, con el código de colores calculado solo.">
+<meta property="og:image" content="https://nicolasrodriguez12.github.io/stickers-resistencias/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f49'/%3E%3Cpath d='M4 16h4l2-6 4 12 4-12 4 12 2-6h4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +50,7 @@
   .probe svg { flex: 1; min-width: 0; height: 38px; }
   .probe output { min-width: 78px; text-align: right; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; background: #e1e7e3; border-radius: 9px; }
+  .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: #e1e7e3; border-radius: 9px; }
   .segmented label { position: relative; padding: 7px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: 500; }
   .segmented label:has(:checked) { background: #fff; box-shadow: 0 1px 2px rgba(23,33,31,.22); }
   .segmented input, .swatches input[type=radio] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -64,6 +72,8 @@
   #count { font-weight: 600; font-variant-numeric: tabular-nums; }
   button { width: 100%; margin: 10px 0; padding: 12px; font: inherit; font-size: 16px; font-weight: 600; color: #fff; background: var(--mat); border: 0; border-radius: 8px; cursor: pointer; }
   button:hover { background: var(--mat-dark); }
+  button.secondary { margin-top: 0; padding: 9px; font-size: 15px; color: var(--mat); background: transparent; box-shadow: inset 0 0 0 1px #b9c3be; }
+  button.secondary:hover { background: #e7ece8; }
   button:disabled { background: #93a39e; cursor: default; }
 
   /* Plancha de corte: una línea cada 10 mm, más marcada cada 50 mm */
@@ -175,6 +185,17 @@
     </div>
 
     <fieldset>
+      <legend>Tolerancia</legend>
+      <div class="segmented">
+        <label><input type="radio" name="tol" value="1">1%</label>
+        <label><input type="radio" name="tol" value="2">2%</label>
+        <label><input type="radio" name="tol" value="5" checked>5%</label>
+        <label><input type="radio" name="tol" value="10">10%</label>
+      </div>
+      <p class="note" id="tolNote"></p>
+    </fieldset>
+
+    <fieldset>
       <legend>Fondo</legend>
       <div class="segmented">
         <label><input type="radio" name="theme" value="light" checked>Claro</label>
@@ -189,7 +210,7 @@
     </fieldset>
 
     <div class="pair">
-      <div class="field"><label for="sub">Texto chico</label><input id="sub" type="text" value="1/4W · 5%"></div>
+      <div class="field"><label for="sub">Potencia</label><input id="sub" type="text" value="1/4W" maxlength="10"></div>
       <div class="field"><label for="gap">Separación (mm)</label><input id="gap" type="number" value="3" min="0" max="15" step="0.5"></div>
     </div>
     <label class="check"><input id="cut" type="checkbox" checked>Mostrar líneas de corte</label>
@@ -198,6 +219,7 @@
   <div class="actions">
     <p id="count" role="status"></p>
     <button id="print" type="button">Imprimir o guardar PDF</button>
+    <button id="share" class="secondary" type="button">Copiar link con esta lista</button>
     <p class="note">En el diálogo de impresión, elegí escala 100% y activá “Gráficos de fondo”.</p>
   </div>
 </aside>
@@ -231,18 +253,23 @@ function fmt(v) {
   return [n(v), 'Ω'];
 }
 
-// 4 bandas: dígito, dígito, multiplicador, tolerancia
-function bands(v) {
-  let e = Math.floor(Math.log10(v) + 1e-9) - 1;
+// Color de la banda de tolerancia. Con 1% y 2% se usan 5 bandas (3 dígitos); con 5% y 10%, 4 (2 dígitos)
+const TOLERANCES = { 1: COLORS[1], 2: COLORS[2], 5: GOLD, 10: SILVER };
+const MULT_LOW = { '-1': GOLD, '-2': SILVER, '-3': '#f29bb8' };
+const digitsFor = tol => tol <= 2 ? 3 : 2;
+
+// dígitos, multiplicador, tolerancia
+function bands(v, tol) {
+  const digits = digitsFor(tol);
+  let e = Math.floor(Math.log10(v) + 1e-9) - (digits - 1);
   let sig = Math.round(v / Math.pow(10, e));
-  if (sig >= 100) { sig = Math.round(sig / 10); e++; }
-  const mult = e === -1 ? GOLD : e === -2 ? SILVER : COLORS[e];
-  return [COLORS[Math.floor(sig / 10)], COLORS[sig % 10], mult, GOLD];
+  if (sig >= 10 ** digits) { sig = Math.round(sig / 10); e++; }
+  return [...String(sig)].map(d => COLORS[d]).concat(MULT_LOW[e] || COLORS[e], TOLERANCES[tol]);
 }
 
-function sticker(v, t, sub) {
+function sticker(v, t, sub, tol) {
   const [num, unit] = fmt(v);
-  const b = bands(v);
+  const b = bands(v, tol);
   return `
 <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
   <rect x="1" y="1" width="398" height="198" rx="18" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>
@@ -251,14 +278,14 @@ function sticker(v, t, sub) {
   <path d="M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368"
         fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <text class="val" x="30" y="132" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
+  <text class="val" x="30" y="123" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
     <tspan font-size="96" font-weight="700" letter-spacing="-3">${num}</tspan><tspan font-size="46" font-weight="400" fill="${t.accent}" dx="8">${unit}</tspan>
   </text>
 
   <!-- código de colores -->
-  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === 3 ? 14 : 0)}" y="158" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
+  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === b.length - 1 ? 14 : 0)}" y="164" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
 
-  <text x="370" y="168" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
+  <text x="370" y="174" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
 </svg>`;
 }
 
@@ -283,11 +310,12 @@ function renderProbe() {
   const start = value.lastIndexOf('\n', pos - 1) + 1;
   const end = value.indexOf('\n', pos);
   const v = split(value.slice(start, end < 0 ? undefined : end)).map(parse).find(Boolean);
-  const x = [62, 82, 102, 132];
+  const b = v ? bands(v, checked('tol')) : [];
+  const x = b.length === 5 ? [58, 74, 90, 106, 134] : [62, 82, 102, 132];
   $('probe').innerHTML = `
     <path d="M2 20H198" stroke="#8d9994" stroke-width="3" stroke-linecap="round"/>
     <rect x="42" y="5" width="116" height="30" rx="13" fill="#e3cb98"/>
-    ${v ? bands(v).map((c, i) => `<rect x="${x[i]}" y="5" width="10" height="30" fill="${c}"/>`).join('') : ''}`;
+    ${b.map((c, i) => `<rect x="${x[i]}" y="5" width="10" height="30" fill="${c}"/>`).join('')}`;
   $('probeVal').textContent = v ? fmt(v).join(' ') : '–';
 }
 
@@ -301,7 +329,9 @@ function render() {
   const acc = checked('accent');
   $('accentCustom').hidden = acc !== 'custom';
   const t = { ...THEMES[checked('theme')], accent: acc === 'custom' ? $('accentCustom').value : acc };
-  const sub = $('sub').value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tol = checked('tol');
+  const sub = [$('sub').value.trim(), tol + '%'].filter(Boolean).join(' · ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  $('tolNote').textContent = `Código de ${digitsFor(tol) + 2} bandas.`;
   const gap = Math.min(15, Math.max(0, parseFloat($('gap').value) || 0));
   // filas de 20 mm que entran en los 277 mm útiles de la hoja
   const perSheet = 4 * Math.floor((277 + gap) / (20 + gap));
@@ -314,13 +344,13 @@ function render() {
 
   const sheets = [];
   for (let p = 0; p < vals.length; p += perSheet) {
-    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub)}</div>`).join('')}</div>`);
+    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub, tol)}</div>`).join('')}</div>`);
   }
   out.innerHTML = sheets.join('') || '<p class="empty">Escribí al menos un valor para ver la hoja.</p>';
   out.style.setProperty('--gap', gap + 'mm');
   out.classList.toggle('cut', $('cut').checked);
   $('count').textContent = `${plural(vals.length, 'sticker', 'stickers')} en ${plural(sheets.length, 'hoja A4', 'hojas A4')}`;
-  $('print').disabled = !vals.length;
+  $('print').disabled = $('share').disabled = !vals.length;
 
   // si el valor es muy largo, comprimir para que entre
   document.fonts.ready.then(() => out.querySelectorAll('text.val').forEach(el => {
@@ -328,17 +358,76 @@ function render() {
   }));
 }
 
-// ej: #dark o #dark-39ff6a para abrir con estilo/acento elegidos
-const [h, a] = location.hash.slice(1).toLowerCase().split('-');
-if (h === 'dark') document.querySelector('input[name=theme][value=dark]').checked = true;
-if (/^[0-9a-f]{6}$/.test(a || '')) {
-  const preset = document.querySelector(`input[name=accent][value="#${a}"]`);
-  if (!preset) $('accentCustom').value = '#' + a;
-  (preset || document.querySelector('input[name=accent][value=custom]')).checked = true;
+// --- Estado: se guarda en el navegador y se puede compartir en el link ---
+const STORE = 'stickers-resistencias';
+const pick = (name, value) => {
+  const el = [...document.querySelectorAll(`input[name=${name}]`)].find(x => x.value === value);
+  if (el) el.checked = true;
+  return !!el;
+};
+function setAccent(hex) {
+  hex = '#' + String(hex).replace('#', '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(hex) || pick('accent', hex)) return;
+  $('accentCustom').value = hex;
+  pick('accent', 'custom');
 }
+const getState = () => ({
+  v: $('vals').value,
+  t: checked('tol'),
+  f: checked('theme'),
+  a: (checked('accent') === 'custom' ? $('accentCustom').value : checked('accent')).slice(1),
+  p: $('sub').value,
+  s: $('gap').value,
+  c: $('cut').checked ? '1' : '0'
+});
+function setState(s) {
+  if (s.v != null) $('vals').value = s.v;
+  if (s.t != null) pick('tol', s.t);
+  if (s.f != null) pick('theme', s.f);
+  if (s.a != null) setAccent(s.a);
+  if (s.p != null) $('sub').value = String(s.p).slice(0, 10);
+  if (s.s != null) $('gap').value = s.s;
+  if (s.c != null) $('cut').checked = s.c === '1';
+}
+function shareURL() {
+  const s = getState();
+  s.v = split(s.v).filter(parse).join('_');
+  return location.href.split('#')[0] + '#' + new URLSearchParams(s);
+}
+// #v=10_4k7&t=1... es una lista compartida; #dark o #dark-39ff6a solo elige estilo y acento
+function loadHash() {
+  const hash = location.hash.slice(1);
+  if (hash.includes('=')) {
+    const s = Object.fromEntries(new URLSearchParams(hash));
+    if (s.v != null) s.v = s.v.replace(/_/g, '\n');
+    setState(s);
+  } else if (hash) {
+    const [f, a] = hash.split('-');
+    pick('theme', f);
+    if (a) setAccent(a);
+  }
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(getState())); } catch { /* sin almacenamiento */ }
+  // desde el primer cambio manda lo guardado, no el link con el que se abrió
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+try { setState(JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* nada guardado o ilegible */ }
+loadHash();
+window.addEventListener('hashchange', () => { loadHash(); renderProbe(); render(); });
 
-document.querySelector('.panel').addEventListener('input', render);
-['input', 'keyup', 'click', 'focus'].forEach(e => $('vals').addEventListener(e, renderProbe));
+let shareTimer;
+$('share').addEventListener('click', async () => {
+  const url = shareURL();
+  try { await navigator.clipboard.writeText(url); }
+  catch { prompt('Copiá este link:', url); return; }
+  $('share').textContent = 'Link copiado';
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => { $('share').textContent = 'Copiar link con esta lista'; }, 2000);
+});
+
+document.querySelector('.panel').addEventListener('input', () => { save(); renderProbe(); render(); });
+['keyup', 'click', 'focus'].forEach(e => $('vals').addEventListener(e, renderProbe));
 $('print').addEventListener('click', () => window.print());
 new ResizeObserver(fitSheets).observe(out);
 $('vals').setSelectionRange(0, 0);

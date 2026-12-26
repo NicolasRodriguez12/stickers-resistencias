@@ -1,15 +1,18 @@
 # Stickers Resistencias
 
-Generador de stickers de 40 × 20 mm para gaveteros de resistencias TH de 1/4 W.
+Generador de stickers de 40 × 20 mm para gaveteros de resistencias TH, con el código de colores calculado solo.
 
 **Usalo online:** https://nicolasrodriguez12.github.io/stickers-resistencias/
 
-- `index.html` — diseño minimalista (claro / oscuro, con color de acento elegible).
+[![Captura del generador](img/captura.png)](https://nicolasrodriguez12.github.io/stickers-resistencias/)
 
 ## Uso
 
 1. Abrir [la web](https://nicolasrodriguez12.github.io/stickers-resistencias/), o `index.html` en el navegador.
-2. Pegar los valores (`220`, `4.7k`, `4k7`, `1M`, …). Las bandas de colores se calculan solas.
-3. Imprimir en A4 a escala **100% / Tamaño real** con **Gráficos de fondo** activado (48 stickers por hoja con la separación de 3 mm).
+2. Pegar los valores (`220`, `4.7k`, `4k7`, `1M`, …), uno por línea.
+3. Elegir la tolerancia: con 5% y 10% se dibujan 4 bandas; con 1% y 2%, 5 bandas.
+4. Imprimir en A4 a escala **100% / Tamaño real** con **Gráficos de fondo** activado (48 stickers por hoja con la separación de 3 mm).
 
-Se puede abrir con estilo y acento preseleccionados: `index.html#dark-39ff6a`.
+La lista y el estilo quedan guardados en el navegador. **Copiar link con esta lista** genera un link que abre todo igual en otra computadora.
+
+También se puede abrir con estilo y acento preseleccionados: `index.html#dark-39ff6a`.
