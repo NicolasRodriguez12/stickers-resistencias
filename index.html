@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stickers para resistencias</title>
-<meta name="description" content="Generá e imprimí stickers a medida para tus gaveteros de resistencias, con el código de colores calculado solo.">
+<title>Stickers para resistencias y capacitores</title>
+<meta name="description" content="Generá e imprimí stickers a medida para tus gaveteros de resistencias y capacitores, con el código calculado solo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nicolasrodriguez12.github.io/stickers-resistencias/">
-<meta property="og:title" content="Stickers para resistencias">
-<meta property="og:description" content="Generá e imprimí etiquetas para tu gavetero, con el código de colores calculado solo.">
+<meta property="og:title" content="Stickers para resistencias y capacitores">
+<meta property="og:description" content="Generá e imprimí etiquetas para tu gavetero, con el código calculado solo. Also in English.">
 <meta property="og:image" content="https://nicolasrodriguez12.github.io/stickers-resistencias/img/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -36,7 +36,9 @@
   .field > label, legend { display: block; padding: 0; margin-bottom: 7px; font-weight: 600; }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .note { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+  .note p { margin: 0 0 4px; }
   .note.bad { color: #a92318; }
+  .note.warn { color: #7d4e00; }
 
   textarea, input[type=text], input[type=number] {
     width: 100%; padding: 9px 11px; font: inherit; color: inherit;
@@ -56,6 +58,17 @@
   .segmented input, .swatches input[type=radio] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .segmented label:has(:focus-visible), .swatches label:has(:focus-visible) { outline: 2px solid var(--mat); outline-offset: 3px; }
 
+  .segmented.tight label { padding: 6px 0; font-size: 13px; }
+  .lang { float: right; width: 84px; margin: 0 0 8px 12px; }
+  .lang label { padding: 3px; font-size: 13px; }
+
+  details { border: 1px solid #b9c3be; border-radius: 8px; }
+  summary { padding: 10px 12px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+  details[open] { padding: 0 12px 12px; }
+  details[open] summary { margin: 0 -12px; }
+  details fieldset { margin: 14px 0; }
+  .checks { display: grid; gap: 10px; }
+
   .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
   .swatches label { position: relative; width: 31px; height: 31px; border-radius: 50%; background: var(--c); cursor: pointer; }
   .swatches label:has(:checked) { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink); }
@@ -69,10 +82,12 @@
 
   .actions { padding: 16px 24px 20px; border-top: 1px solid var(--rule); }
   .actions p { margin: 0; }
+  .actions .note { margin-top: 10px; }
   #count { font-weight: 600; font-variant-numeric: tabular-nums; }
   button { width: 100%; margin: 10px 0; padding: 12px; font: inherit; font-size: 16px; font-weight: 600; color: #fff; background: var(--mat); border: 0; border-radius: 8px; cursor: pointer; }
   button:hover { background: var(--mat-dark); }
-  button.secondary { margin-top: 0; padding: 9px; font-size: 15px; color: var(--mat); background: transparent; box-shadow: inset 0 0 0 1px #b9c3be; }
+  button.secondary { margin: 0; padding: 9px; font-size: 15px; color: var(--mat); background: transparent; box-shadow: inset 0 0 0 1px #b9c3be; }
+  #sort { margin-top: 10px; }
   button.secondary:hover { background: #e7ece8; }
   button:disabled { background: #93a39e; cursor: default; }
 
@@ -91,8 +106,9 @@
     width: 210mm; height: 297mm; background: #fff; margin: 0 auto 32px; padding: 10mm;
     display: grid; grid-template-columns: repeat(var(--cols, 4), var(--w, 40mm));
     grid-auto-rows: var(--h, 20mm); gap: var(--gap, 3mm); justify-content: center; align-content: start;
-    overflow: hidden;
+    position: relative; overflow: hidden;
   }
+  .ruler { position: absolute; left: 10mm; bottom: 4mm; width: 120mm; height: 5mm; }
   .sticker svg { width: var(--w, 40mm); height: var(--h, 20mm); display: block; }
   .cut .sticker { outline: 0.1mm dashed #bbb; outline-offset: 0.6mm; }
 
@@ -124,14 +140,18 @@
 <aside class="panel">
   <div class="controls">
     <header>
-      <h1>Stickers para resistencias</h1>
-      <p class="intro">Etiquetas a la medida de tu gavetero, con el código de colores ya calculado.</p>
+      <div class="lang segmented" role="radiogroup" aria-label="Idioma / Language">
+        <label title="Español"><input type="radio" name="lang" value="es" aria-label="Español" checked>ES</label>
+        <label title="English"><input type="radio" name="lang" value="en" aria-label="English">EN</label>
+      </div>
+      <h1 data-t="title"></h1>
+      <p class="intro" data-t="intro"></p>
     </header>
 
     <div class="field">
-      <label for="vals">Valores</label>
+      <label for="vals" data-t="values"></label>
       <div class="probe" aria-hidden="true"><svg id="probe" viewBox="0 0 200 40"></svg><output id="probeVal"></output></div>
-      <textarea id="vals" spellcheck="false" autocapitalize="off" aria-describedby="valsHint bad">
+      <textarea id="vals" spellcheck="false" autocapitalize="off" aria-describedby="valsHint bad warn">
 1
 10
 100
@@ -180,12 +200,30 @@
 4.7k
 47k
 470k</textarea>
-      <p class="note" id="valsHint">Uno por línea. Podés escribir 220, 4.7k, 4k7 o 1M.</p>
       <p class="note bad" id="bad" role="status" hidden></p>
+      <p class="note warn" id="warn" role="status" hidden></p>
+      <div class="note" id="valsHint"><p data-t="hint1"></p><p data-t="hint2"></p></div>
+      <button id="sort" class="secondary" type="button" data-t="sort"></button>
     </div>
 
+    <details>
+      <summary data-t="series"></summary>
+      <div class="segmented">
+        <label><input type="radio" name="series" value="12" checked>E12</label>
+        <label><input type="radio" name="series" value="24">E24</label>
+      </div>
+      <fieldset>
+        <legend data-t="decades"></legend>
+        <div class="segmented tight" id="decades"></div>
+      </fieldset>
+      <div class="pair">
+        <button id="seriesAdd" class="secondary" type="button" data-t="seriesAdd"></button>
+        <button id="seriesReplace" class="secondary" type="button" data-t="seriesReplace"></button>
+      </div>
+    </details>
+
     <fieldset>
-      <legend>Tolerancia</legend>
+      <legend data-t="tolerance"></legend>
       <div class="segmented">
         <label><input type="radio" name="tol" value="1">1%</label>
         <label><input type="radio" name="tol" value="2">2%</label>
@@ -196,140 +234,309 @@
     </fieldset>
 
     <fieldset>
-      <legend>Fondo</legend>
+      <legend data-t="background"></legend>
       <div class="segmented">
-        <label><input type="radio" name="theme" value="light" checked>Claro</label>
-        <label><input type="radio" name="theme" value="dark">Oscuro</label>
+        <label><input type="radio" name="theme" value="light" checked><span data-t="light"></span></label>
+        <label><input type="radio" name="theme" value="dark"><span data-t="dark"></span></label>
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Color de acento</legend>
+      <legend data-t="accent"></legend>
       <div class="swatches" id="swatches"></div>
-      <input id="accentCustom" type="color" value="#3ddbd9" aria-label="Elegir color personalizado" hidden>
+      <input id="accentCustom" type="color" value="#3ddbd9" data-label="pickColor" hidden>
     </fieldset>
 
     <div class="pair">
-      <div class="field"><label for="w">Ancho (mm)</label><input id="w" type="number" value="40" min="20" max="100" step="0.5"></div>
-      <div class="field"><label for="h">Alto (mm)</label><input id="h" type="number" value="20" min="10" max="100" step="0.5"></div>
+      <div class="field"><label for="w" data-t="width"></label><input id="w" type="number" value="40" min="20" max="100" step="0.5"></div>
+      <div class="field"><label for="h" data-t="height"></label><input id="h" type="number" value="20" min="10" max="100" step="0.5"></div>
     </div>
     <div class="pair">
-      <div class="field"><label for="sub">Potencia</label><input id="sub" type="text" value="1/4W" maxlength="10"></div>
-      <div class="field"><label for="gap">Separación (mm)</label><input id="gap" type="number" value="3" min="0" max="15" step="0.5"></div>
+      <div class="field"><label for="sub" data-t="power"></label><input id="sub" type="text" value="1/4W" maxlength="10"></div>
+      <div class="field"><label for="gap" data-t="gap"></label><input id="gap" type="number" value="3" min="0" max="15" step="0.5"></div>
     </div>
-    <label class="check"><input id="cut" type="checkbox" checked>Mostrar líneas de corte</label>
+
+    <fieldset>
+      <legend data-t="decimal"></legend>
+      <div class="segmented">
+        <label><input type="radio" name="dec" value="," checked><span data-t="comma"></span></label>
+        <label><input type="radio" name="dec" value="."><span data-t="point"></span></label>
+      </div>
+    </fieldset>
+
+    <div class="checks">
+      <label class="check"><input id="cut" type="checkbox" checked><span data-t="cut"></span></label>
+      <label class="check"><input id="ruler" type="checkbox"><span data-t="ruler"></span></label>
+    </div>
   </div>
 
   <div class="actions">
     <p id="count" role="status"></p>
-    <button id="print" type="button">Imprimir o guardar PDF</button>
-    <button id="share" class="secondary" type="button">Copiar link con esta lista</button>
-    <p class="note">En el diálogo de impresión, elegí escala 100% y activá “Gráficos de fondo”.</p>
+    <button id="print" type="button" data-t="print"></button>
+    <button id="share" class="secondary" type="button" data-t="share"></button>
+    <p class="note" data-t="printHint"></p>
   </div>
 </aside>
-<main class="mat" id="out" aria-label="Vista previa de las hojas"></main>
+<main class="mat" id="out" data-label="preview"></main>
 </div>
 
 <script>
+// --- Textos ---
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const TEXT = {
+  es: {
+    title: 'Stickers para resistencias y capacitores',
+    intro: 'Etiquetas a la medida de tu gavetero, con el código ya calculado.',
+    values: 'Valores',
+    hint1: 'Uno por línea. Resistencias: 220, 4k7, 1M. Capacitores: 100nF, 4n7, 10uF o el código, c104.',
+    hint2: 'Podés sumar tolerancia, voltaje y cantidad: 10k 1% x3, 100nF 50V x2.',
+    sort: 'Ordenar y quitar repetidos',
+    series: 'Cargar una serie E12 o E24',
+    decades: 'Décadas (en ohms)',
+    seriesAdd: 'Agregar', seriesReplace: 'Reemplazar lista',
+    tolerance: 'Tolerancia de las resistencias',
+    background: 'Fondo', light: 'Claro', dark: 'Oscuro',
+    accent: 'Color de acento', pickColor: 'Elegir color personalizado', custom: 'Personalizado',
+    colors: ['Cian', 'Verde LED', 'Ámbar', 'Rojo LED', 'Violeta', 'Azul', 'Gris'],
+    width: 'Ancho (mm)', height: 'Alto (mm)', power: 'Potencia', gap: 'Separación (mm)',
+    decimal: 'Separador decimal', comma: 'Coma: 4,7', point: 'Punto: 4.7',
+    cut: 'Mostrar líneas de corte', ruler: 'Imprimir regla de control de 50 mm',
+    rulerText: 'Esta línea tiene que medir 50 mm',
+    print: 'Imprimir o guardar PDF', share: 'Copiar link con esta lista', copied: 'Link copiado', copyPrompt: 'Copiá este link:',
+    printHint: 'En el diálogo de impresión, elegí escala 100% y activá “Gráficos de fondo”.',
+    preview: 'Vista previa de las hojas',
+    empty: 'Escribí al menos un valor para ver la hoja.',
+    bandNote: n => `Código de ${n} bandas.`,
+    bad: x => `No se pudo leer: ${x}`,
+    warnBands: x => `Con 4 bandas entran solo 2 cifras, así que el código no coincide con el número en: ${x}. Agregá 1% en esa línea o cambiá la tolerancia.`,
+    warnDigits: x => `Se redondea a 3 cifras: ${x}`,
+    count: (n, w, h, s) => `${plural(n, 'sticker', 'stickers')} de ${w} × ${h} mm en ${plural(s, 'hoja A4', 'hojas A4')}`
+  },
+  en: {
+    title: 'Stickers for resistors and capacitors',
+    intro: 'Labels sized to your parts drawers, with the code already worked out.',
+    values: 'Values',
+    hint1: 'One per line. Resistors: 220, 4k7, 1M. Capacitors: 100nF, 4n7, 10uF or the code, c104.',
+    hint2: 'You can add tolerance, voltage and quantity: 10k 1% x3, 100nF 50V x2.',
+    sort: 'Sort and remove duplicates',
+    series: 'Load an E12 or E24 series',
+    decades: 'Decades (in ohms)',
+    seriesAdd: 'Add', seriesReplace: 'Replace list',
+    tolerance: 'Resistor tolerance',
+    background: 'Background', light: 'Light', dark: 'Dark',
+    accent: 'Accent color', pickColor: 'Pick a custom color', custom: 'Custom',
+    colors: ['Cyan', 'LED green', 'Amber', 'LED red', 'Violet', 'Blue', 'Gray'],
+    width: 'Width (mm)', height: 'Height (mm)', power: 'Power', gap: 'Spacing (mm)',
+    decimal: 'Decimal separator', comma: 'Comma: 4,7', point: 'Point: 4.7',
+    cut: 'Show cut lines', ruler: 'Print a 50 mm check ruler',
+    rulerText: 'This line should measure 50 mm',
+    print: 'Print or save as PDF', share: 'Copy link to this list', copied: 'Link copied', copyPrompt: 'Copy this link:',
+    printHint: 'In the print dialog, set the scale to 100% and turn on “Background graphics”.',
+    preview: 'Sheet preview',
+    empty: 'Enter at least one value to see the sheet.',
+    bandNote: n => `${n}-band code.`,
+    bad: x => `Couldn't read: ${x}`,
+    warnBands: x => `4 bands only hold 2 digits, so the code doesn't match the number on: ${x}. Add 1% to that line or change the tolerance.`,
+    warnDigits: x => `Rounded to 3 digits: ${x}`,
+    count: (n, w, h, s) => `${plural(n, 'sticker', 'stickers')} of ${w} × ${h} mm on ${plural(s, 'A4 sheet', 'A4 sheets')}`
+  }
+};
+
 const COLORS = ['#1a1a1a','#8a4a1c','#e03a2f','#f28a1e','#f6cf1d','#2fa84f','#2f6fe0','#8f4fd6','#9a9a9a','#ffffff'];
 const GOLD = '#c9a43a', SILVER = '#bfc3c8';
 const THEMES = {
   light: { bg: '#ffffff', ink: '#111316', soft: '#9aa0a8', line: '#e4e6e9', accent: '#9aa0a8' },
   dark:  { bg: '#0f1113', ink: '#f4f5f6', soft: '#6b717a', line: '#25282d', accent: '#3ddbd9' }
 };
-
-// "4.7k", "4k7", "2,2K", "470R", "1M" -> ohms
-function parse(s) {
-  s = s.trim().replace(/Ω|ohms?/ig, '').replace(',', '.');
-  if (!s) return null;
-  let mult = 1;
-  const m = s.match(/[rkm]/i);
-  if (m) { mult = { r: 1, k: 1e3, m: 1e6 }[m[0].toLowerCase()]; s = s.replace(m[0], '.'); }
-  const v = parseFloat(s) * mult;
-  return isFinite(v) && v > 0 ? v : null;
-}
-
-// -> ["4,7", "kΩ"]
-function fmt(v) {
-  const n = x => String(Number(x.toPrecision(3))).replace('.', ',');
-  if (v >= 1e6) return [n(v / 1e6), 'MΩ'];
-  if (v >= 1e3) return [n(v / 1e3), 'kΩ'];
-  return [n(v), 'Ω'];
-}
-
-// Color de la banda de tolerancia. Con 1% y 2% se usan 5 bandas (3 dígitos); con 5% y 10%, 4 (2 dígitos)
-const TOLERANCES = { 1: COLORS[1], 2: COLORS[2], 5: GOLD, 10: SILVER };
+const ACCENTS = ['#3ddbd9', '#39ff6a', '#ffb020', '#ff4d4d', '#a78bfa', '#4d9fff', '#9aa0a8'];
+// Banda de tolerancia. Hasta 2% se usan 5 bandas (3 cifras); con 5% y 10%, 4 bandas (2 cifras)
+const TOLERANCES = { 0.1: COLORS[7], 0.25: COLORS[6], 0.5: COLORS[5], 1: COLORS[1], 2: COLORS[2], 5: GOLD, 10: SILVER };
 const MULT_LOW = { '-1': GOLD, '-2': SILVER, '-3': '#f29bb8' };
 const digitsFor = tol => tol <= 2 ? 3 : 2;
 
+// --- Lectura de valores ---
+const clean = x => Number(x.toPrecision(12));
+// "4.7", "4,7" o "4k7" (la letra hace de coma) -> 4.7
+function mantissa(int, frac, unit, after) {
+  if (!int && !frac && !after) return NaN;
+  if (after && (!unit || frac)) return NaN;
+  return parseFloat(`${int || 0}.${frac || after || 0}`);
+}
+
+// "4.7k", "4k7", "2,2K", "470R", "1M" -> ohms
+function parseR(s) {
+  const m = s.match(/^(\d*)(?:[.,](\d+))?\s*([rkm]?)(\d*)\s*(?:ohms?|\u03a9|\u2126)?$/i);
+  if (!m) return null;
+  const v = clean(mantissa(m[1], m[2], m[3], m[4]) * { '': 1, r: 1, k: 1e3, m: 1e6 }[m[3].toLowerCase()]);
+  return v >= 0.1 && v < 1e11 ? v : null;
+}
+
+// "100nF", "4n7", "10uF", "c104" -> picofaradios
+function parseC(s) {
+  const code = s.match(/^c\s*(\d\d)(\d)$/i);
+  if (code) {
+    const v = clean(code[1] * { 8: 0.01, 9: 0.1 }[code[2]] || code[1] * 10 ** code[2]);
+    return v > 0 ? v : null;
+  }
+  const m = s.match(/^(\d*)(?:[.,](\d+))?\s*([pnu\u00b5\u03bcm]?)(\d*)\s*(f?)$/i);
+  if (!m) return null;
+  const unit = m[3].toLowerCase().replace(/[\u00b5\u03bc]/, 'u');
+  if (!m[5] && !/[pnu]/.test(unit)) return null;
+  const v = clean(mantissa(m[1], m[2], unit || m[5], m[4]) * { p: 1, n: 1e3, u: 1e6, m: 1e9, '': 1e12 }[unit]);
+  return v >= 0.1 && v < 1e14 ? v : null;
+}
+
+// Una línea: valor y, opcionales, tolerancia, voltaje y cantidad. "10k 1% x3", "100nF 50V"
+function parseLine(text, defaultTol) {
+  let s = ' ' + text.trim();
+  const take = re => {
+    const m = s.match(re);
+    if (!m) return null;
+    s = s.replace(m[0], ' ');
+    return Number(m[1].replace(',', '.'));
+  };
+  const qty = take(/\s[x×*]\s*(\d{1,2})(?=\s|$)/i) ?? 1;
+  const ownTol = take(/\s±?\s*(\d+(?:[.,]\d+)?)\s*%/);
+  const volt = take(/\s(\d+(?:[.,]\d+)?)\s*v(?=\s|$)/i);
+  s = s.trim();
+  if (!qty) return null;
+  const c = parseC(s);
+  if (c) return { kind: 'C', v: c, tol: ownTol, volt, qty, text };
+  const r = parseR(s), tol = ownTol ?? Number(defaultTol);
+  return r && volt === null && TOLERANCES[tol] ? { kind: 'R', v: r, tol, volt, qty, text } : null;
+}
+
+// Separa por líneas, punto y coma, o coma seguida de espacio. "220,470,1k" también, si hay más de una coma
+const split = s => s.split(/[\n;]+|,\s+/)
+  .flatMap(x => (x.match(/,/g) || []).length > 1 ? x.split(',') : x)
+  .map(x => x.trim()).filter(Boolean);
+
+// --- Códigos y formato ---
+// v como `digits` cifras por potencia de 10
+function scientific(v, digits) {
+  let e = Math.floor(Math.log10(v) + 1e-9) - (digits - 1);
+  let sig = Math.round(clean(v / 10 ** e));
+  if (sig >= 10 ** digits) { sig = Math.round(sig / 10); e++; }
+  return { sig, e, exact: Math.abs(sig * 10 ** e - v) < v * 1e-6 };
+}
+
 // dígitos, multiplicador, tolerancia
 function bands(v, tol) {
-  const digits = digitsFor(tol);
-  let e = Math.floor(Math.log10(v) + 1e-9) - (digits - 1);
-  let sig = Math.round(v / Math.pow(10, e));
-  if (sig >= 10 ** digits) { sig = Math.round(sig / 10); e++; }
+  const { sig, e } = scientific(v, digitsFor(tol));
   return [...String(sig)].map(d => COLORS[d]).concat(MULT_LOW[e] || COLORS[e], TOLERANCES[tol]);
 }
 
+// 100000 pF -> "104"; 4.7 pF -> "4R7". Vacío si el valor no se puede escribir así
+function capCode(pf) {
+  const { sig, e, exact } = scientific(pf, 2);
+  if (!exact || e > 7 || e < -1) return '';
+  return e < 0 ? `${Math.floor(sig / 10)}R${sig % 10}` : `${sig}${e}`;
+}
+
+const num = (x, dec) => String(Number(x.toPrecision(3))).replace('.', dec);
+// -> ["4,7", "kΩ"]
+function fmt({ kind, v }, dec) {
+  const scale = kind === 'R'
+    ? [[1e6, 'MΩ'], [1e3, 'kΩ'], [1, 'Ω']]
+    : [[1e11, 'F', 1e12], [1e6, 'µF'], [1e3, 'nF'], [0, 'pF', 1]];
+  const [from, unit, div = from] = scale.find(([min]) => v >= min) || scale.at(-1);
+  return [num(v / div, dec), unit];
+}
+
+// --- Dibujo ---
 // Área de dibujo para un sticker de w × h mm. El diseño base es 400 × 200 (40 × 20 mm);
 // se escala entero y lo que sobra de ancho o de alto queda como aire entre los elementos.
 function canvas(w, h) {
   const k = Math.min(w / 40, h / 20);
   return [Math.round(w / k * 10), Math.round(h / k * 10)];
 }
+const SYMBOLS = {
+  R: 'M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368',
+  C: 'M290 38 H323 M323 22 V54 M335 22 V54 M335 38 H368'
+};
+const escapeText = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-function sticker(v, t, sub, tol, w = 40, h = 20) {
+function sticker(item, t, { power = '', dec = ',', w = 40, h = 20 } = {}) {
   const [W, H] = canvas(w, h);
   const dy = H - 200;
-  const [num, unit] = fmt(v);
-  const b = bands(v, tol);
+  const [value, unit] = fmt(item, dec);
+  const isR = item.kind === 'R';
+  const b = isR ? bands(item.v, item.tol) : [];
+  const own = x => String(x).replace('.', dec);
+  const sub = [isR ? power : item.volt && own(item.volt) + 'V', item.tol && own(item.tol) + '%'].filter(Boolean).join(' · ');
   return `
 <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>
 
-  <!-- símbolo de resistencia -->
-  <path transform="translate(${W - 400})" d="M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368"
+  <!-- símbolo -->
+  <path transform="translate(${W - 400})" d="${SYMBOLS[item.kind]}"
         fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
   <text class="val" x="30" y="${123 + dy / 2}" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
-    <tspan font-size="96" font-weight="700" letter-spacing="-3">${num}</tspan><tspan font-size="46" font-weight="400" fill="${t.accent}" dx="8">${unit}</tspan>
+    <tspan font-size="96" font-weight="700" letter-spacing="-3">${value}</tspan><tspan font-size="46" font-weight="400" fill="${t.accent}" dx="8">${unit}</tspan>
   </text>
 
-  <!-- código de colores -->
-  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === b.length - 1 ? 14 : 0)}" y="${164 + dy}" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
+  <!-- código de colores o código impreso -->
+  ${isR
+    ? b.map((c, j) => `<rect x="${32 + j * 32 + (j === b.length - 1 ? 14 : 0)}" y="${164 + dy}" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')
+    : `<text x="31" y="${175 + dy}" font-family="'JetBrains Mono', monospace" font-size="25" font-weight="500" fill="${t.ink}">${capCode(item.v)}</text>`}
 
-  <text x="${W - 30}" y="${174 + dy}" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
+  <text x="${W - 30}" y="${174 + dy}" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${escapeText(sub)}</text>
 </svg>`;
 }
 
+const rulerSVG = text => `<svg class="ruler" viewBox="0 0 120 5" xmlns="http://www.w3.org/2000/svg">
+  <path d="M.5 2.5H50.5 M.5 .5V4.5 M10.5 1.5V3.5 M20.5 1.5V3.5 M30.5 1.5V3.5 M40.5 1.5V3.5 M50.5 .5V4.5" fill="none" stroke="#333" stroke-width=".2"/>
+  <text x="53" y="3.5" font-family="Inter, system-ui, sans-serif" font-size="2.8" fill="#333">${text}</text></svg>`;
 
-const ACCENTS = [
-  ['#3ddbd9', 'Cian'], ['#39ff6a', 'Verde LED'], ['#ffb020', 'Ámbar'], ['#ff4d4d', 'Rojo LED'],
-  ['#a78bfa', 'Violeta'], ['#4d9fff', 'Azul'], ['#9aa0a8', 'Gris']
-];
+// --- Interfaz ---
 const $ = id => document.getElementById(id);
 const checked = name => document.querySelector(`input[name=${name}]:checked`).value;
-const split = s => s.split(/[\n;]+|,\s+|,(?=\s*\d+\s*[rkmRKM]?\s*$)/).map(x => x.trim()).filter(Boolean);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const pick = (name, value) => {
+  const el = [...document.querySelectorAll(`input[name=${name}]`)].find(x => x.value === value);
+  if (el) el.checked = true;
+  return !!el;
+};
+const T = () => TEXT[checked('lang')];
+const readLines = () => split($('vals').value).map(text => ({ text, item: parseLine(text, checked('tol')) }));
 const out = $('out');
 
-$('swatches').innerHTML = ACCENTS.map(([c, name], i) =>
-  `<label style="--c:${c}" title="${name}"><input type="radio" name="accent" value="${c}" aria-label="${name}"${i ? '' : ' checked'}></label>`
-).join('') + '<label class="any" title="Personalizado"><input type="radio" name="accent" value="custom" aria-label="Personalizado"></label>';
+$('swatches').innerHTML = ACCENTS.map((c, i) =>
+  `<label style="--c:${c}"><input type="radio" name="accent" value="${c}"${i ? '' : ' checked'}></label>`
+).join('') + '<label class="any"><input type="radio" name="accent" value="custom"></label>';
+$('decades').innerHTML = ['1', '10', '100', '1k', '10k', '100k', '1M'].map((name, i) =>
+  `<label><input type="checkbox" value="${10 ** i}"${i > 0 && i < 6 ? ' checked' : ''}>${name}</label>`
+).join('');
 
-// Resistencia de muestra: sigue al valor de la línea donde está el cursor
+function applyLang() {
+  const t = T();
+  document.documentElement.lang = checked('lang');
+  document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', t[el.dataset.label]));
+  document.querySelectorAll('.swatches label').forEach((el, i) => {
+    el.title = t.colors[i] || t.custom;
+    el.firstChild.setAttribute('aria-label', el.title);
+  });
+}
+
+// Componente de muestra: sigue al valor de la línea donde está el cursor
 function renderProbe() {
   const { value, selectionStart: pos } = $('vals');
   const start = value.lastIndexOf('\n', pos - 1) + 1;
   const end = value.indexOf('\n', pos);
-  const v = split(value.slice(start, end < 0 ? undefined : end)).map(parse).find(Boolean);
-  const b = v ? bands(v, checked('tol')) : [];
-  const x = b.length === 5 ? [58, 74, 90, 106, 134] : [62, 82, 102, 132];
-  $('probe').innerHTML = `
-    <path d="M2 20H198" stroke="#8d9994" stroke-width="3" stroke-linecap="round"/>
-    <rect x="42" y="5" width="116" height="30" rx="13" fill="#e3cb98"/>
-    ${b.map((c, i) => `<rect x="${x[i]}" y="5" width="10" height="30" fill="${c}"/>`).join('')}`;
-  $('probeVal').textContent = v ? fmt(v).join(' ') : '–';
+  const item = split(value.slice(start, end < 0 ? undefined : end)).map(x => parseLine(x, checked('tol'))).find(Boolean);
+  let body = '<rect x="42" y="5" width="116" height="30" rx="13" fill="#e3cb98"/>';
+  if (item?.kind === 'R') {
+    const b = bands(item.v, item.tol);
+    const x = b.length === 5 ? [58, 74, 90, 106, 134] : [62, 82, 102, 132];
+    body += b.map((c, i) => `<rect x="${x[i]}" y="5" width="10" height="30" fill="${c}"/>`).join('');
+  } else if (item) {
+    body = `<ellipse cx="100" cy="20" rx="32" ry="18" fill="#dc9a45"/>
+      <text x="100" y="25.5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="16" fill="#3a2408">${capCode(item.v)}</text>`;
+  }
+  $('probe').innerHTML = `<path d="M2 20H198" stroke="#8d9994" stroke-width="3" stroke-linecap="round"/>${body}`;
+  $('probeVal').textContent = item ? fmt(item, checked('dec')).join(' ') : '–';
 }
 
 function fitSheets() {
@@ -343,38 +550,50 @@ function readNum(id) {
   const el = $(id), n = parseFloat(el.value);
   return Math.min(el.max, Math.max(el.min, isFinite(n) ? n : el.defaultValue));
 }
-const mm = n => String(n).replace('.', ',');
+
+function showNote(id, messages) {
+  $(id).hidden = !messages.length;
+  $(id).textContent = messages.join(' ');
+}
+const sample = list => list.slice(0, 5).join(', ') + (list.length > 5 ? '…' : '');
 
 function render() {
-  const acc = checked('accent');
+  const t = T(), dec = checked('dec'), tol = checked('tol'), acc = checked('accent');
   $('accentCustom').hidden = acc !== 'custom';
-  const t = { ...THEMES[checked('theme')], accent: acc === 'custom' ? $('accentCustom').value : acc };
-  const tol = checked('tol');
-  const sub = [$('sub').value.trim(), tol + '%'].filter(Boolean).join(' · ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  $('tolNote').textContent = `Código de ${digitsFor(tol) + 2} bandas.`;
+  const theme = { ...THEMES[checked('theme')], accent: acc === 'custom' ? $('accentCustom').value : acc };
   const w = readNum('w'), h = readNum('h'), gap = readNum('gap');
   // cuántos entran en los 190 × 277 mm útiles de la hoja
   const cols = Math.floor((190 + gap) / (w + gap) + 1e-9);
   const perSheet = cols * Math.floor((277 + gap) / (h + gap) + 1e-9);
 
-  const tokens = split($('vals').value);
-  const vals = tokens.map(parse).filter(Boolean);
-  const bad = tokens.filter(x => !parse(x));
-  $('bad').hidden = !bad.length;
-  $('bad').textContent = bad.length ? `No se pudo leer: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? '…' : ''}` : '';
+  const lines = readLines();
+  const items = lines.map(l => l.item).filter(Boolean);
+  const bad = lines.filter(l => !l.item).map(l => l.text);
+  const rounded = items.filter(i => !scientific(i.v, 3).exact);
+  const mismatched = items.filter(i => i.kind === 'R' && !rounded.includes(i) && !scientific(i.v, digitsFor(i.tol)).exact);
+  showNote('bad', bad.length ? [t.bad(sample(bad))] : []);
+  showNote('warn', [
+    ...mismatched.length ? [t.warnBands(sample(mismatched.map(i => i.text)))] : [],
+    ...rounded.length ? [t.warnDigits(sample(rounded.map(i => i.text)))] : []
+  ]);
+  $('tolNote').textContent = t.bandNote(digitsFor(tol) + 2);
 
+  const options = { power: $('sub').value.trim(), dec, w, h };
+  const cells = items.flatMap(i => Array(i.qty).fill(`<div class="sticker">${sticker(i, theme, options)}</div>`));
+  const ruler = $('ruler').checked ? rulerSVG(t.rulerText) : '';
   const sheets = [];
-  for (let p = 0; p < vals.length; p += perSheet) {
-    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub, tol, w, h)}</div>`).join('')}</div>`);
+  for (let p = 0; p < cells.length; p += perSheet) {
+    sheets.push(`<div class="sheet">${cells.slice(p, p + perSheet).join('')}${ruler}</div>`);
   }
-  out.innerHTML = sheets.join('') || '<p class="empty">Escribí al menos un valor para ver la hoja.</p>';
+  out.innerHTML = sheets.join('') || `<p class="empty">${t.empty}</p>`;
   out.style.setProperty('--gap', gap + 'mm');
   out.style.setProperty('--w', w + 'mm');
   out.style.setProperty('--h', h + 'mm');
   out.style.setProperty('--cols', cols);
   out.classList.toggle('cut', $('cut').checked);
-  $('count').textContent = `${plural(vals.length, 'sticker', 'stickers')} de ${mm(w)} × ${mm(h)} mm en ${plural(sheets.length, 'hoja A4', 'hojas A4')}`;
-  $('print').disabled = $('share').disabled = !vals.length;
+  const mm = n => String(n).replace('.', dec);
+  $('count').textContent = t.count(cells.length, mm(w), mm(h), sheets.length);
+  $('print').disabled = $('share').disabled = !cells.length;
 
   // si el valor es muy largo, comprimir para que entre
   const maxText = canvas(w, h)[0] - 60;
@@ -383,13 +602,52 @@ function render() {
   }));
 }
 
-// --- Estado: se guarda en el navegador y se puede compartir en el link ---
-const STORE = 'stickers-resistencias';
-const pick = (name, value) => {
-  const el = [...document.querySelectorAll(`input[name=${name}]`)].find(x => x.value === value);
-  if (el) el.checked = true;
-  return !!el;
+// --- Herramientas de la lista ---
+// Reemplaza el texto como si se hubiera tipeado, para que Ctrl+Z lo deshaga
+function setVals(text) {
+  const ta = $('vals');
+  ta.focus();
+  ta.select();
+  if (!document.execCommand('insertText', false, text)) {
+    ta.value = text;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  ta.setSelectionRange(0, 0);
+  ta.scrollTop = 0;
+  renderProbe();
+}
+
+// Resistencias primero, de menor a mayor. De los repetidos queda el de mayor cantidad; lo ilegible va al final
+function sortedText() {
+  const lines = readLines(), unique = new Map();
+  for (const { item } of lines) {
+    if (!item) continue;
+    const key = [item.kind, item.v, item.tol, item.volt].join();
+    if (!unique.has(key) || unique.get(key).qty < item.qty) unique.set(key, item);
+  }
+  const sorted = [...unique.values()].sort((a, b) =>
+    (a.kind === b.kind ? 0 : a.kind === 'R' ? -1 : 1) || a.v - b.v || a.tol - b.tol || a.volt - b.volt);
+  return [...sorted.map(i => i.text), ...lines.filter(l => !l.item).map(l => l.text)].join('\n');
+}
+
+const SERIES = {
+  12: [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82],
+  24: [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]
 };
+function loadSeries(replace) {
+  const decades = [...document.querySelectorAll('#decades :checked')].map(el => Number(el.value));
+  if (!decades.length) return;
+  const have = new Set(replace ? [] : readLines().filter(l => l.item?.kind === 'R').map(l => l.item.v));
+  const added = decades.flatMap(d => SERIES[checked('series')].map(m => clean(m * d / 10)))
+    .filter(v => !have.has(v))
+    .map(v => fmt({ kind: 'R', v }, checked('dec')).join('').replace('Ω', ''));
+  if (!added.length) return;
+  const before = replace ? '' : $('vals').value.trimEnd();
+  setVals((before ? before + '\n' : '') + added.join('\n'));
+}
+
+// --- Estado: se guarda en el navegador y se puede compartir en el link ---
+const STORE = 'stickers-resistencias', STORE_LANG = STORE + '-lang';
 function setAccent(hex) {
   hex = '#' + String(hex).replace('#', '').toLowerCase();
   if (!/^#[0-9a-f]{6}$/.test(hex) || pick('accent', hex)) return;
@@ -405,7 +663,9 @@ const getState = () => ({
   s: $('gap').value,
   w: $('w').value,
   h: $('h').value,
-  c: $('cut').checked ? '1' : '0'
+  d: checked('dec'),
+  c: $('cut').checked ? '1' : '0',
+  r: $('ruler').checked ? '1' : '0'
 });
 function setState(s) {
   if (s.v != null) $('vals').value = s.v;
@@ -416,19 +676,22 @@ function setState(s) {
   if (s.s != null) $('gap').value = s.s;
   if (s.w != null) $('w').value = s.w;
   if (s.h != null) $('h').value = s.h;
+  if (s.d != null) pick('dec', s.d);
   if (s.c != null) $('cut').checked = s.c === '1';
+  if (s.r != null) $('ruler').checked = s.r === '1';
 }
 function shareURL() {
   const s = getState();
-  s.v = split(s.v).filter(parse).join('_');
-  return location.href.split('#')[0] + '#' + new URLSearchParams(s);
+  s.v = readLines().filter(l => l.item).map(l => l.text).join('_');
+  return location.href.split(/[?#]/)[0] + '#' + new URLSearchParams(s);
 }
+// Lo que usaban los links y listas guardadas de versiones anteriores
+const OLD_DEFAULTS = { w: '40', h: '20', d: ',', r: '0' };
 // #v=10_4k7&t=1... es una lista compartida; #dark o #dark-39ff6a solo elige estilo y acento
 function loadHash() {
   const hash = location.hash.slice(1);
   if (hash.includes('=')) {
-    // los links anteriores a las medidas configurables son de 40 × 20
-    const s = { w: '40', h: '20', ...Object.fromEntries(new URLSearchParams(hash)) };
+    const s = { ...OLD_DEFAULTS, ...Object.fromEntries(new URLSearchParams(hash)) };
     if (s.v != null) s.v = s.v.replace(/_/g, '\n');
     setState(s);
   } else if (hash) {
@@ -437,35 +700,54 @@ function loadHash() {
     if (a) setAccent(a);
   }
 }
+const stored = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* sin almacenamiento */ } };
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(getState())); } catch { /* sin almacenamiento */ }
+  store(STORE, JSON.stringify(getState()));
   // desde el primer cambio manda lo guardado, no el link con el que se abrió
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
-try { setState(JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* nada guardado o ilegible */ }
-loadHash();
-window.addEventListener('hashchange', () => { loadHash(); renderProbe(); render(); });
+function refresh() { renderProbe(); render(); }
 
+// Idioma: el elegido antes, el de ?lang=en, o el del navegador
+const browserLang = /^es\b/i.test(navigator.language) ? 'es' : 'en';
+[stored(STORE_LANG), new URLSearchParams(location.search).get('lang'), browserLang].some(l => pick('lang', l));
+applyLang();
+pick('dec', checked('lang') === 'es' ? ',' : '.');
+try {
+  const saved = JSON.parse(stored(STORE));
+  if (saved) setState({ ...OLD_DEFAULTS, ...saved });
+} catch { /* ilegible: se usan los valores por defecto */ }
+loadHash();
+
+document.querySelector('.panel').addEventListener('input', () => { save(); refresh(); });
+document.querySelectorAll('input[name=lang]').forEach(el => el.addEventListener('change', () => {
+  store(STORE_LANG, el.value);
+  applyLang();
+  refresh();
+}));
 // al salir del campo, mostrar el valor que realmente se usa
 ['w', 'h', 'gap'].forEach(id => $(id).addEventListener('change', () => { $(id).value = readNum(id); save(); }));
+['keyup', 'click', 'focus'].forEach(e => $('vals').addEventListener(e, renderProbe));
+window.addEventListener('hashchange', () => { loadHash(); refresh(); });
+$('sort').addEventListener('click', () => setVals(sortedText()));
+$('seriesAdd').addEventListener('click', () => loadSeries(false));
+$('seriesReplace').addEventListener('click', () => loadSeries(true));
+$('print').addEventListener('click', () => window.print());
 
 let shareTimer;
 $('share').addEventListener('click', async () => {
   const url = shareURL();
   try { await navigator.clipboard.writeText(url); }
-  catch { prompt('Copiá este link:', url); return; }
-  $('share').textContent = 'Link copiado';
+  catch { prompt(T().copyPrompt, url); return; }
+  $('share').textContent = T().copied;
   clearTimeout(shareTimer);
-  shareTimer = setTimeout(() => { $('share').textContent = 'Copiar link con esta lista'; }, 2000);
+  shareTimer = setTimeout(() => { $('share').textContent = T().share; }, 2000);
 });
 
-document.querySelector('.panel').addEventListener('input', () => { save(); renderProbe(); render(); });
-['keyup', 'click', 'focus'].forEach(e => $('vals').addEventListener(e, renderProbe));
-$('print').addEventListener('click', () => window.print());
 new ResizeObserver(fitSheets).observe(out);
 $('vals').setSelectionRange(0, 0);
-renderProbe();
-render();
+refresh();
 </script>
 </body>
 </html>
