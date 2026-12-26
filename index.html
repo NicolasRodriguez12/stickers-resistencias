@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stickers para resistencias</title>
-<meta name="description" content="Generá e imprimí stickers de 40 × 20 mm para tus gaveteros de resistencias, con el código de colores calculado solo.">
+<meta name="description" content="Generá e imprimí stickers a medida para tus gaveteros de resistencias, con el código de colores calculado solo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nicolasrodriguez12.github.io/stickers-resistencias/">
 <meta property="og:title" content="Stickers para resistencias">
@@ -89,11 +89,11 @@
 
   .sheet {
     width: 210mm; height: 297mm; background: #fff; margin: 0 auto 32px; padding: 10mm;
-    display: grid; grid-template-columns: repeat(4, 40mm);
-    grid-auto-rows: 20mm; gap: var(--gap, 3mm); justify-content: center; align-content: start;
+    display: grid; grid-template-columns: repeat(var(--cols, 4), var(--w, 40mm));
+    grid-auto-rows: var(--h, 20mm); gap: var(--gap, 3mm); justify-content: center; align-content: start;
     overflow: hidden;
   }
-  .sticker svg { width: 40mm; height: 20mm; display: block; }
+  .sticker svg { width: var(--w, 40mm); height: var(--h, 20mm); display: block; }
   .cut .sticker { outline: 0.1mm dashed #bbb; outline-offset: 0.6mm; }
 
   @media screen {
@@ -125,7 +125,7 @@
   <div class="controls">
     <header>
       <h1>Stickers para resistencias</h1>
-      <p class="intro">Etiquetas de 40 × 20 mm para tu gavetero, con el código de colores ya calculado.</p>
+      <p class="intro">Etiquetas a la medida de tu gavetero, con el código de colores ya calculado.</p>
     </header>
 
     <div class="field">
@@ -210,6 +210,10 @@
     </fieldset>
 
     <div class="pair">
+      <div class="field"><label for="w">Ancho (mm)</label><input id="w" type="number" value="40" min="20" max="100" step="0.5"></div>
+      <div class="field"><label for="h">Alto (mm)</label><input id="h" type="number" value="20" min="10" max="100" step="0.5"></div>
+    </div>
+    <div class="pair">
       <div class="field"><label for="sub">Potencia</label><input id="sub" type="text" value="1/4W" maxlength="10"></div>
       <div class="field"><label for="gap">Separación (mm)</label><input id="gap" type="number" value="3" min="0" max="15" step="0.5"></div>
     </div>
@@ -267,25 +271,34 @@ function bands(v, tol) {
   return [...String(sig)].map(d => COLORS[d]).concat(MULT_LOW[e] || COLORS[e], TOLERANCES[tol]);
 }
 
-function sticker(v, t, sub, tol) {
+// Área de dibujo para un sticker de w × h mm. El diseño base es 400 × 200 (40 × 20 mm);
+// se escala entero y lo que sobra de ancho o de alto queda como aire entre los elementos.
+function canvas(w, h) {
+  const k = Math.min(w / 40, h / 20);
+  return [Math.round(w / k * 10), Math.round(h / k * 10)];
+}
+
+function sticker(v, t, sub, tol, w = 40, h = 20) {
+  const [W, H] = canvas(w, h);
+  const dy = H - 200;
   const [num, unit] = fmt(v);
   const b = bands(v, tol);
   return `
-<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
-  <rect x="1" y="1" width="398" height="198" rx="18" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>
+<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>
 
   <!-- símbolo de resistencia -->
-  <path d="M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368"
+  <path transform="translate(${W - 400})" d="M290 38 H304 L309 28 L319 48 L329 28 L339 48 L349 28 L354 38 H368"
         fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <text class="val" x="30" y="123" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
+  <text class="val" x="30" y="${123 + dy / 2}" font-family="Inter, system-ui, sans-serif" fill="${t.ink}">
     <tspan font-size="96" font-weight="700" letter-spacing="-3">${num}</tspan><tspan font-size="46" font-weight="400" fill="${t.accent}" dx="8">${unit}</tspan>
   </text>
 
   <!-- código de colores -->
-  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === b.length - 1 ? 14 : 0)}" y="164" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
+  ${b.map((c, j) => `<rect x="${32 + j * 32 + (j === b.length - 1 ? 14 : 0)}" y="${164 + dy}" width="24" height="10" rx="5" fill="${c}" stroke="${t.bg === '#ffffff' ? t.line : t.soft}" stroke-width="${(t.bg === '#ffffff' ? c === '#ffffff' : c === '#1a1a1a') ? 1.5 : 0}"/>`).join('')}
 
-  <text x="370" y="174" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
+  <text x="${W - 30}" y="${174 + dy}" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="500" fill="${t.soft}">${sub}</text>
 </svg>`;
 }
 
@@ -325,6 +338,13 @@ function fitSheets() {
   out.style.setProperty('--zoom', Math.min(1, room / (210 * 96 / 25.4)));
 }
 
+// Lee un campo numérico y lo mantiene dentro de su min y max
+function readNum(id) {
+  const el = $(id), n = parseFloat(el.value);
+  return Math.min(el.max, Math.max(el.min, isFinite(n) ? n : el.defaultValue));
+}
+const mm = n => String(n).replace('.', ',');
+
 function render() {
   const acc = checked('accent');
   $('accentCustom').hidden = acc !== 'custom';
@@ -332,9 +352,10 @@ function render() {
   const tol = checked('tol');
   const sub = [$('sub').value.trim(), tol + '%'].filter(Boolean).join(' · ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('tolNote').textContent = `Código de ${digitsFor(tol) + 2} bandas.`;
-  const gap = Math.min(15, Math.max(0, parseFloat($('gap').value) || 0));
-  // filas de 20 mm que entran en los 277 mm útiles de la hoja
-  const perSheet = 4 * Math.floor((277 + gap) / (20 + gap));
+  const w = readNum('w'), h = readNum('h'), gap = readNum('gap');
+  // cuántos entran en los 190 × 277 mm útiles de la hoja
+  const cols = Math.floor((190 + gap) / (w + gap) + 1e-9);
+  const perSheet = cols * Math.floor((277 + gap) / (h + gap) + 1e-9);
 
   const tokens = split($('vals').value);
   const vals = tokens.map(parse).filter(Boolean);
@@ -344,17 +365,21 @@ function render() {
 
   const sheets = [];
   for (let p = 0; p < vals.length; p += perSheet) {
-    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub, tol)}</div>`).join('')}</div>`);
+    sheets.push(`<div class="sheet">${vals.slice(p, p + perSheet).map(v => `<div class="sticker">${sticker(v, t, sub, tol, w, h)}</div>`).join('')}</div>`);
   }
   out.innerHTML = sheets.join('') || '<p class="empty">Escribí al menos un valor para ver la hoja.</p>';
   out.style.setProperty('--gap', gap + 'mm');
+  out.style.setProperty('--w', w + 'mm');
+  out.style.setProperty('--h', h + 'mm');
+  out.style.setProperty('--cols', cols);
   out.classList.toggle('cut', $('cut').checked);
-  $('count').textContent = `${plural(vals.length, 'sticker', 'stickers')} en ${plural(sheets.length, 'hoja A4', 'hojas A4')}`;
+  $('count').textContent = `${plural(vals.length, 'sticker', 'stickers')} de ${mm(w)} × ${mm(h)} mm en ${plural(sheets.length, 'hoja A4', 'hojas A4')}`;
   $('print').disabled = $('share').disabled = !vals.length;
 
   // si el valor es muy largo, comprimir para que entre
+  const maxText = canvas(w, h)[0] - 60;
   document.fonts.ready.then(() => out.querySelectorAll('text.val').forEach(el => {
-    if (el.getComputedTextLength() > 340) { el.setAttribute('textLength', 340); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    if (el.getComputedTextLength() > maxText) { el.setAttribute('textLength', maxText); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }));
 }
 
@@ -378,6 +403,8 @@ const getState = () => ({
   a: (checked('accent') === 'custom' ? $('accentCustom').value : checked('accent')).slice(1),
   p: $('sub').value,
   s: $('gap').value,
+  w: $('w').value,
+  h: $('h').value,
   c: $('cut').checked ? '1' : '0'
 });
 function setState(s) {
@@ -387,6 +414,8 @@ function setState(s) {
   if (s.a != null) setAccent(s.a);
   if (s.p != null) $('sub').value = String(s.p).slice(0, 10);
   if (s.s != null) $('gap').value = s.s;
+  if (s.w != null) $('w').value = s.w;
+  if (s.h != null) $('h').value = s.h;
   if (s.c != null) $('cut').checked = s.c === '1';
 }
 function shareURL() {
@@ -398,7 +427,8 @@ function shareURL() {
 function loadHash() {
   const hash = location.hash.slice(1);
   if (hash.includes('=')) {
-    const s = Object.fromEntries(new URLSearchParams(hash));
+    // los links anteriores a las medidas configurables son de 40 × 20
+    const s = { w: '40', h: '20', ...Object.fromEntries(new URLSearchParams(hash)) };
     if (s.v != null) s.v = s.v.replace(/_/g, '\n');
     setState(s);
   } else if (hash) {
@@ -415,6 +445,9 @@ function save() {
 try { setState(JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* nada guardado o ilegible */ }
 loadHash();
 window.addEventListener('hashchange', () => { loadHash(); renderProbe(); render(); });
+
+// al salir del campo, mostrar el valor que realmente se usa
+['w', 'h', 'gap'].forEach(id => $(id).addEventListener('change', () => { $(id).value = readNum(id); save(); }));
 
 let shareTimer;
 $('share').addEventListener('click', async () => {
